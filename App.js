@@ -7,41 +7,126 @@ import {
   TouchableOpacity,
   Alert,
   SafeAreaView,
+  ActivityIndicator,
 } from "react-native";
 import { StatusBar } from "expo-status-bar";
 
 export default function App() {
+  // State nomor HP
   const [phone, setPhone] = useState("");
+
+  // State OTP
   const [otp, setOtp] = useState("");
+
+  // Menentukan apakah OTP sudah dikirim
   const [otpSent, setOtpSent] = useState(false);
+
+  // Menyimpan nomor tujuan OTP
   const [sentTo, setSentTo] = useState("");
 
-  const sendOTP = () => {
+  // Loading kirim OTP
+  const [sending, setSending] = useState(false);
+
+  // Loading verifikasi OTP
+  const [verifying, setVerifying] = useState(false);
+
+  /*
+   * Fungsi simulasi API Kirim OTP
+   * Nanti bagian ini bisa diganti Firebase
+   */
+  const sendOTP = async () => {
     if (!phone.trim()) {
-      Alert.alert("Peringatan", "Masukkan nomor HP terlebih dahulu");
+      Alert.alert(
+        "Peringatan",
+        "Masukkan nomor HP terlebih dahulu"
+      );
       return;
     }
 
-    setOtpSent(true);
-    setSentTo(phone);
+    try {
+      setSending(true);
 
-    Alert.alert(
-      "OTP Terkirim",
-      `Kode OTP berhasil dikirim ke ${phone}`
-    );
-  };
+      // Simulasi request API 2 detik
+      await new Promise((resolve) =>
+        setTimeout(resolve, 2000)
+      );
 
-  const verifyOTP = () => {
-    if (otp === "123456") {
+      setOtpSent(true);
+      setSentTo(phone);
+
       Alert.alert(
         "Berhasil",
-        "Nomor berhasil diverifikasi"
+        `Kode OTP berhasil dikirim ke ${phone}`
       );
-    } else {
+    } catch (error) {
       Alert.alert(
-        "Gagal",
-        "Kode OTP yang dimasukkan salah"
+        "Error",
+        "Terjadi kesalahan saat mengirim OTP"
       );
+    } finally {
+      setSending(false);
+    }
+  };
+
+  /*
+   * Fungsi simulasi Verifikasi OTP
+   * OTP yang benar = 123456
+   */
+  const verifyOTP = async () => {
+    if (!otp.trim()) {
+      Alert.alert(
+        "Peringatan",
+        "Masukkan kode OTP"
+      );
+      return;
+    }
+
+    try {
+      setVerifying(true);
+
+      // Simulasi request API
+      await new Promise((resolve) =>
+        setTimeout(resolve, 2000)
+      );
+
+      if (otp === "123456") {
+        Alert.alert(
+          "Berhasil",
+          "Nomor berhasil diverifikasi"
+        );
+      } else {
+        Alert.alert(
+          "Gagal",
+          "Kode OTP salah"
+        );
+      }
+    } catch (error) {
+      Alert.alert(
+        "Error",
+        "Gagal melakukan verifikasi"
+      );
+    } finally {
+      setVerifying(false);
+    }
+  };
+
+  /*
+   * Simulasi Kirim Ulang OTP
+   */
+  const resendOTP = async () => {
+    try {
+      setSending(true);
+
+      await new Promise((resolve) =>
+        setTimeout(resolve, 2000)
+      );
+
+      Alert.alert(
+        "Berhasil",
+        `OTP berhasil dikirim ulang ke ${sentTo}`
+      );
+    } finally {
+      setSending(false);
     }
   };
 
@@ -49,18 +134,22 @@ export default function App() {
     <SafeAreaView style={styles.container}>
       <StatusBar style="light" />
 
+      {/* Icon */}
       <Text style={styles.logo}>📱</Text>
 
+      {/* Judul */}
       <Text style={styles.title}>
         Verifikasi Nomor HP
       </Text>
 
+      {/* Sub Judul */}
       <Text style={styles.subtitle}>
         Masukkan nomor HP untuk menerima kode OTP
       </Text>
 
       {!otpSent ? (
         <>
+          {/* Input Nomor HP */}
           <TextInput
             style={styles.input}
             placeholder="+628xxxxxxxxxx"
@@ -70,17 +159,24 @@ export default function App() {
             onChangeText={setPhone}
           />
 
+          {/* Tombol Kirim OTP */}
           <TouchableOpacity
             style={styles.button}
             onPress={sendOTP}
+            disabled={sending}
           >
-            <Text style={styles.buttonText}>
-              Kirim OTP
-            </Text>
+            {sending ? (
+              <ActivityIndicator color="#fff" />
+            ) : (
+              <Text style={styles.buttonText}>
+                Kirim OTP
+              </Text>
+            )}
           </TouchableOpacity>
         </>
       ) : (
         <>
+          {/* Informasi OTP terkirim */}
           <Text style={styles.sentText}>
             Kode OTP telah dikirim ke
           </Text>
@@ -89,41 +185,45 @@ export default function App() {
             {sentTo}
           </Text>
 
+          {/* Input OTP */}
           <TextInput
             style={styles.input}
             placeholder="Masukkan OTP"
             placeholderTextColor="#94A3B8"
             keyboardType="number-pad"
+            maxLength={6}
             value={otp}
             onChangeText={setOtp}
-            maxLength={6}
           />
 
+          {/* Tombol Verifikasi */}
           <TouchableOpacity
             style={styles.button}
             onPress={verifyOTP}
+            disabled={verifying}
           >
-            <Text style={styles.buttonText}>
-              Verifikasi OTP
-            </Text>
+            {verifying ? (
+              <ActivityIndicator color="#fff" />
+            ) : (
+              <Text style={styles.buttonText}>
+                Verifikasi OTP
+              </Text>
+            )}
           </TouchableOpacity>
 
+          {/* Tombol Kirim Ulang */}
           <TouchableOpacity
-            onPress={() => {
-              setOtp("");
-              Alert.alert(
-                "OTP Terkirim",
-                `Kode OTP berhasil dikirim ulang ke ${sentTo}`
-              );
-            }}
+            onPress={resendOTP}
+            disabled={sending}
           >
             <Text style={styles.resendText}>
               Kirim Ulang OTP
             </Text>
           </TouchableOpacity>
 
+          {/* OTP Simulasi */}
           <Text style={styles.info}>
-            Simulasi OTP: 123456
+            OTP Simulasi : 123456
           </Text>
         </>
       )}
@@ -154,22 +254,22 @@ const styles = StyleSheet.create({
   },
 
   subtitle: {
+    fontSize: 14,
     color: "#CBD5E1",
     textAlign: "center",
     marginBottom: 30,
-    fontSize: 14,
   },
 
   input: {
     backgroundColor: "#1E293B",
-    color: "#FFFFFF",
+    borderWidth: 1,
+    borderColor: "#334155",
     borderRadius: 12,
     paddingHorizontal: 16,
     paddingVertical: 14,
+    color: "#FFFFFF",
     fontSize: 16,
     marginBottom: 15,
-    borderWidth: 1,
-    borderColor: "#334155",
   },
 
   button: {
@@ -189,7 +289,6 @@ const styles = StyleSheet.create({
     color: "#CBD5E1",
     textAlign: "center",
     marginBottom: 5,
-    fontSize: 14,
   },
 
   phoneText: {
@@ -203,7 +302,7 @@ const styles = StyleSheet.create({
   resendText: {
     textAlign: "center",
     color: "#60A5FA",
-    marginTop: 15,
+    marginTop: 20,
     fontWeight: "600",
   },
 
@@ -211,6 +310,5 @@ const styles = StyleSheet.create({
     textAlign: "center",
     color: "#94A3B8",
     marginTop: 20,
-    fontSize: 13,
   },
 });
